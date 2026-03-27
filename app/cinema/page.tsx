@@ -1,0 +1,13 @@
+import { NarrativePageView } from "@/components/narrative-page";
+import { fetchNarrativePage } from "@/lib/api";
+import { getRequestLocale } from "@/lib/get-locale";
+import { resolveHostname } from "@/lib/server-hostname";
+
+
+export default async function CinemaPage() {
+  const hostname = await resolveHostname();
+  const locale = await getRequestLocale("en");
+  const page = await fetchNarrativePage(hostname, "cinema", locale).catch(() => null);
+
+  return <NarrativePageView fallbackTitle="Cinema" locale={locale} page={page} />;
+}
