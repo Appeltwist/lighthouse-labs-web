@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 
 
-export async function getRequestLocale(defaultLocale = "en") {
+export async function getRequestLocale(defaultLocale = "fr") {
   const requestHeaders = await headers();
   const isExplicit = requestHeaders.get("x-locale-explicit") === "1";
   if (isExplicit) {

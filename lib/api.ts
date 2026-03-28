@@ -9,6 +9,18 @@ type QueryParams = Record<string, QueryValue>;
 export type ImageAsset = {
   url: string;
   title?: string | null;
+  caption?: string | null;
+};
+
+export type LinkItem = {
+  label: string;
+  href: string;
+  openInNewTab?: boolean;
+};
+
+export type Cta = {
+  label?: string | null;
+  href?: string | null;
 };
 
 export type SiteConfig = {
@@ -20,97 +32,303 @@ export type SiteConfig = {
   defaultLocale: string;
   locales: string[];
   brand: {
-    colorPrimary: string;
-    colorSecondary: string;
-    colorAccent: string;
-    backgroundColor: string;
-    fontFamily: string;
+    siteName: string;
     logoUrl?: string | null;
+    primaryColor: string;
+    secondaryColor: string;
   };
-  nav: Array<{
-    label: string;
-    href: string;
-    openInNewTab?: boolean;
-  }>;
+  nav: LinkItem[];
   footer: {
-    groups: Array<{
+    columns: Array<{
       title: string;
-      links: Array<{
-        label: string;
-        href: string;
-        openInNewTab?: boolean;
-      }>;
+      links: LinkItem[];
     }>;
-    contact: {
-      heading?: string | null;
-      body?: string | null;
-      email?: string | null;
-    };
-    socials: Array<{
-      label: string;
-      url: string;
-    }>;
+    socials: LinkItem[];
   };
   announcement?: {
-    label?: string | null;
-    body?: string | null;
+    text?: string | null;
     linkLabel?: string | null;
     linkUrl?: string | null;
   } | null;
+  contact: {
+    email?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    googleMapsLink?: string | null;
+    instagram?: string | null;
+    vimeo?: string | null;
+    linkedin?: string | null;
+  };
 };
 
-export type StreamBlock = {
-  type: string;
-  value: Record<string, unknown>;
+export type Seo = {
+  title?: string | null;
+  description?: string | null;
 };
+
+export type Hero = {
+  title?: string | null;
+  subtitle?: string | null;
+  media?: {
+    type: string;
+    image?: ImageAsset | null;
+    videoUrl?: string | null;
+  } | null;
+  primaryCta?: Cta | null;
+  secondaryCta?: Cta | null;
+};
+
+export type FeatureGridSection = {
+  type: "feature_grid";
+  heading?: string | null;
+  intro?: string | null;
+  items: Array<{
+    title: string;
+    description?: string | null;
+    image?: ImageAsset | null;
+    href?: string | null;
+  }>;
+};
+
+export type RichTextSection = {
+  type: "rich_text";
+  heading?: string | null;
+  body?: string | null;
+};
+
+export type GallerySection = {
+  type: "gallery";
+  heading?: string | null;
+  caption?: string | null;
+  surface?: string | null;
+  images: ImageAsset[];
+};
+
+export type EmbedSection = {
+  type: "embed";
+  heading?: string | null;
+  embedUrl: string;
+  aspectRatio?: string | null;
+};
+
+export type CtaBandSection = {
+  type: "cta_band";
+  heading?: string | null;
+  text?: string | null;
+  cta?: Cta | null;
+};
+
+export type AudioTrack = {
+  title: string;
+  artist?: string | null;
+  coverImage?: ImageAsset | null;
+  audioUrl?: string | null;
+  externalUrl?: string | null;
+};
+
+export type AudioPlaylistSection = {
+  type: "audio_playlist";
+  heading?: string | null;
+  intro?: string | null;
+  tracks: AudioTrack[];
+};
+
+export type HighlightStripSection = {
+  type: "highlight_strip";
+  heading?: string | null;
+  items: Array<{
+    title: string;
+    body?: string | null;
+    image?: ImageAsset | null;
+    linkLabel?: string | null;
+    href?: string | null;
+  }>;
+};
+
+export type ProjectSummary = {
+  title: string;
+  slug: string;
+  hasPublicPage: boolean;
+  catalogSection?: string | null;
+  type?: string | null;
+  year?: string | null;
+  directors?: string | null;
+  listingSummary?: string | null;
+  roles?: string | null;
+  shortDescription?: string | null;
+  coverImage?: ImageAsset | null;
+  href?: string | null;
+};
+
+export type PersonSummary = {
+  name: string;
+  slug: string;
+  hasPublicProfile: boolean;
+  role?: string | null;
+  shortBio?: string | null;
+  profileImage?: ImageAsset | null;
+  href?: string | null;
+};
+
+export type ProjectHighlightsSection = {
+  type: "project_highlights";
+  heading?: string | null;
+  intro?: string | null;
+  layout?: "default" | "compact" | null;
+  projects: ProjectSummary[];
+};
+
+export type CollaborationsSection = {
+  type: "collaborations";
+  heading?: string | null;
+  intro?: string | null;
+  items: Array<{
+    name: string;
+    note?: string | null;
+    image?: ImageAsset | null;
+    href?: string | null;
+  }>;
+};
+
+export type AwardsSection = {
+  type: "awards";
+  heading?: string | null;
+  items: Array<{
+    title: string;
+    detail?: string | null;
+  }>;
+};
+
+export type ContentSection =
+  | RichTextSection
+  | FeatureGridSection
+  | GallerySection
+  | CtaBandSection
+  | ProjectHighlightsSection
+  | EmbedSection
+  | AudioPlaylistSection;
+
+export type HomeSection =
+  | HighlightStripSection
+  | FeatureGridSection
+  | GallerySection
+  | CtaBandSection
+  | ProjectHighlightsSection
+  | CollaborationsSection
+  | AwardsSection;
 
 export type HomePayload = {
-  site: SiteConfig["site"];
   locale: string;
-  hero: {
-    eyebrow?: string | null;
-    title?: string | null;
-    body?: string | null;
-    image?: ImageAsset | null;
-  };
-  intro: {
-    heading?: string | null;
-    body?: string | null;
-  };
-  featuredTiles: Array<{
-    title: string;
-    description: string;
-    ctaLabel: string;
-    ctaHref: string;
-  }>;
-  sections: StreamBlock[];
-  seo: {
-    title?: string | null;
-    description?: string | null;
-  };
+  hero: Hero;
+  sections: HomeSection[];
+  seo: Seo;
 };
 
-export type NarrativePagePayload = {
-  routeKey: string;
+export type AboutPagePayload = {
+  routeKey: "about";
   locale: string;
   title: string;
-  subtitle?: string | null;
-  hero: {
-    title?: string | null;
-    body?: string | null;
-    image?: ImageAsset | null;
-  };
-  sections: StreamBlock[];
-  primaryCta?: {
-    label?: string | null;
-    url?: string | null;
-  } | null;
-  seo: {
-    title?: string | null;
-    description?: string | null;
-  };
+  introTitle?: string | null;
+  introText?: string | null;
+  introImage?: ImageAsset | null;
+  services: ContentSection[];
+  studiosEquipment: ContentSection[];
+  teamMembers: PersonSummary[];
+  seo: Seo;
 };
 
+export type SpaceOffering = {
+  title: string;
+  description?: string | null;
+  dailyRate?: string | null;
+  hourlyRate?: string | null;
+  capacity?: string | null;
+  area?: string | null;
+  includedFeatures?: string | null;
+  extraServices?: string | null;
+};
+
+export type Space = {
+  name: string;
+  slug: string;
+  shortDescription?: string | null;
+  mainImage?: ImageAsset | null;
+  gallery: ImageAsset[];
+  area?: string | null;
+  capacity?: string | null;
+  equipment?: string | null;
+  offerings: SpaceOffering[];
+  bookingCta?: Cta | null;
+};
+
+export type SpacesPagePayload = {
+  routeKey: "spaces";
+  locale: string;
+  title: string;
+  introText?: string | null;
+  spaces: Space[];
+  seo: Seo;
+};
+
+export type ProjectsPagePayload = {
+  routeKey: "projects";
+  locale: string;
+  title: string;
+  introText?: string | null;
+  sections: Array<{
+    title: string;
+    intro?: string | null;
+    projects: ProjectSummary[];
+  }>;
+  seo: Seo;
+};
+
+export type ContactPagePayload = {
+  routeKey: "contact";
+  locale: string;
+  title: string;
+  introText?: string | null;
+  formEmbed?: string | null;
+  mapEmbed?: string | null;
+  seo: Seo;
+};
+
+export type ProjectMetadata = {
+  format?: string | null;
+  directors?: string | null;
+  productionYear?: string | null;
+  productionCountries?: string | null;
+  languages?: string | null;
+};
+
+export type ProjectCredit = {
+  role: string;
+  value?: string | null;
+  person?: PersonSummary | null;
+};
+
+export type ProjectDetailPayload = ProjectSummary & {
+  metadata: ProjectMetadata;
+  synopsis?: string | null;
+  fullDescription: ContentSection[];
+  gallery: ImageAsset[];
+  videoEmbed?: string | null;
+  collaborators: PersonSummary[];
+  credits: ProjectCredit[];
+  externalLinks: LinkItem[];
+};
+
+export type PersonDetailPayload = PersonSummary & {
+  profileIntro?: string | null;
+  primaryCta?: Cta | null;
+  fullBio?: string | null;
+  sections: ContentSection[];
+  links: Array<{
+    label: string;
+    url: string;
+  }>;
+  relatedProjects: ProjectSummary[];
+};
 
 export class ApiError extends Error {
   status: number;
@@ -164,8 +382,24 @@ export async function fetchHome(hostname: string, locale?: string) {
 }
 
 
-export async function fetchNarrativePage(hostname: string, routeKey: string, locale?: string) {
-  return requestJson<NarrativePagePayload>(`/pages/${encodeURIComponent(routeKey)}`, {
+export async function fetchPage<T>(hostname: string, routeKey: string, locale?: string) {
+  return requestJson<T>(`/pages/${encodeURIComponent(routeKey)}`, {
+    domain: normalizeHostname(hostname),
+    locale,
+  });
+}
+
+
+export async function fetchProjectDetail(hostname: string, slug: string, locale?: string) {
+  return requestJson<ProjectDetailPayload>(`/projects/${encodeURIComponent(slug)}`, {
+    domain: normalizeHostname(hostname),
+    locale,
+  });
+}
+
+
+export async function fetchPersonDetail(hostname: string, slug: string, locale?: string) {
+  return requestJson<PersonDetailPayload>(`/people/${encodeURIComponent(slug)}`, {
     domain: normalizeHostname(hostname),
     locale,
   });

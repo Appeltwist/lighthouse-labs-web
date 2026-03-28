@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import type { SiteConfig } from "@/lib/api";
 import { isExternalHref, localizePath } from "@/lib/locale-path";
 
+import { LocaleSwitch } from "./locale-switch";
+
 
 type SiteShellProps = {
   children: ReactNode;
@@ -18,18 +20,20 @@ function renderHref(locale: string, href: string) {
 
 
 export function SiteShell({ children, locale, siteConfig }: SiteShellProps) {
-  const siteName = siteConfig?.site.name ?? "Lighthouse Labs";
+  const isFr = locale.startsWith("fr");
+  const siteName = siteConfig?.brand.siteName ?? siteConfig?.site.name ?? "Lighthouse Labs";
   const navItems = siteConfig?.nav ?? [];
-  const footer = siteConfig?.footer;
+  const footerColumns = siteConfig?.footer.columns ?? [];
+  const socials = siteConfig?.footer.socials ?? [];
   const announcement = siteConfig?.announcement;
+  const contact = siteConfig?.contact;
 
   return (
     <>
-      {announcement?.body ? (
+      {announcement?.text ? (
         <div className="site-announcement">
           <div className="site-announcement__inner">
-            {announcement.label ? <span className="site-announcement__label">{announcement.label}</span> : null}
-            <span>{announcement.body}</span>
+            <span>{announcement.text}</span>
             {announcement.linkUrl && announcement.linkLabel ? (
               <Link className="site-announcement__link" href={renderHref(locale, announcement.linkUrl)}>
                 {announcement.linkLabel}
@@ -44,47 +48,56 @@ export function SiteShell({ children, locale, siteConfig }: SiteShellProps) {
             {siteConfig?.brand.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img alt={siteName} className="site-brand__logo" src={siteConfig.brand.logoUrl} />
-            ) : null}
+            ) : (
+              <span className="site-brand__mark">LL</span>
+            )}
             <span className="site-brand__wordmark">{siteName}</span>
           </Link>
-          <nav aria-label="Primary" className="site-nav">
-            {navItems.map((item) => (
-              <Link
-                className="site-nav__link"
-                href={renderHref(locale, item.href)}
-                key={`${item.label}-${item.href}`}
-                rel={item.openInNewTab ? "noreferrer" : undefined}
-                target={item.openInNewTab ? "_blank" : undefined}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <div className="site-header__actions">
+            <nav aria-label="Primary" className="site-nav">
+              {navItems.map((item) => (
+                <Link
+                  className="site-nav__link"
+                  href={renderHref(locale, item.href)}
+                  key={`${item.label}-${item.href}`}
+                  rel={item.openInNewTab ? "noreferrer" : undefined}
+                  target={item.openInNewTab ? "_blank" : undefined}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <LocaleSwitch currentLocale={locale} locales={siteConfig?.locales ?? []} />
+          </div>
         </header>
         <main className="site-main">{children}</main>
         <footer className="site-footer">
           <div className="site-footer__top">
             <div className="site-footer__brand">
-              <p className="site-footer__eyebrow">{siteName}</p>
-              {footer?.contact.heading ? <h2>{footer.contact.heading}</h2> : null}
-              {footer?.contact.body ? (
-                <div dangerouslySetInnerHTML={{ __html: footer.contact.body }} />
-              ) : (
-                <p>A bilingual foundation for cinema studios and film projects.</p>
-              )}
-              {footer?.contact.email ? (
-                <a className="site-footer__email" href={`mailto:${footer.contact.email}`}>
-                  {footer.contact.email}
-                </a>
-              ) : null}
+              <p className="eyebrow">Lighthouse Labs</p>
+              <h2>
+                {isFr
+                  ? "Production, espaces et projets de cinema."
+                  : "Production, spaces, and cinema projects."}
+              </h2>
+              {contact?.address ? <p>{contact.address}</p> : null}
+              <div className="site-footer__contact">
+                {contact?.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null}
+                {contact?.phone ? <a href={`tel:${contact.phone}`}>{contact.phone}</a> : null}
+                {contact?.googleMapsLink ? (
+                  <Link href={contact.googleMapsLink} rel="noreferrer" target="_blank">
+                    {isFr ? "Ouvrir la carte" : "Open map"}
+                  </Link>
+                ) : null}
+              </div>
             </div>
             <div className="site-footer__groups">
-              {footer?.groups.map((group) => (
-                <section className="site-footer__group" key={group.title}>
-                  <h3>{group.title}</h3>
+              {footerColumns.map((column) => (
+                <section className="site-footer__group" key={column.title}>
+                  <h3>{column.title}</h3>
                   <ul>
-                    {group.links.map((link) => (
-                      <li key={`${group.title}-${link.label}-${link.href}`}>
+                    {column.links.map((link) => (
+                      <li key={`${column.title}-${link.label}-${link.href}`}>
                         <Link
                           href={renderHref(locale, link.href)}
                           rel={link.openInNewTab ? "noreferrer" : undefined}
@@ -97,13 +110,17 @@ export function SiteShell({ children, locale, siteConfig }: SiteShellProps) {
                   </ul>
                 </section>
               ))}
-              {footer?.socials.length ? (
+              {socials.length ? (
                 <section className="site-footer__group">
-                  <h3>Elsewhere</h3>
+                  <h3>{isFr ? "Ailleurs" : "Elsewhere"}</h3>
                   <ul>
-                    {footer.socials.map((link) => (
-                      <li key={`${link.label}-${link.url}`}>
-                        <Link href={link.url} rel="noreferrer" target="_blank">
+                    {socials.map((link) => (
+                      <li key={`${link.label}-${link.href}`}>
+                        <Link
+                          href={link.href}
+                          rel={link.openInNewTab ? "noreferrer" : undefined}
+                          target={link.openInNewTab ? "_blank" : undefined}
+                        >
                           {link.label}
                         </Link>
                       </li>

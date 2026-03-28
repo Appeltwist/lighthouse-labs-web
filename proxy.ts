@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const SUPPORTED_LOCALES = ["en", "fr"];
-const DEFAULT_LOCALE = "en";
+const DEFAULT_LOCALE = "fr";
 
 
 function extractLocale(pathname: string): string | null {
@@ -28,7 +28,15 @@ export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = stripped;
 
-  const response = NextResponse.rewrite(url);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-locale", locale);
+  requestHeaders.set("x-locale-explicit", explicitLocale ? "1" : "0");
+
+  const response = NextResponse.rewrite(url, {
+    request: {
+      headers: requestHeaders,
+    },
+  });
   response.headers.set("x-locale", locale);
   response.headers.set("x-locale-explicit", explicitLocale ? "1" : "0");
   return response;

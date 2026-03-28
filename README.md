@@ -1,34 +1,56 @@
 # Lighthouse Labs Web
 
-Standalone Next.js frontend for the Lighthouse Labs starter.
+Public frontend for Lighthouse Labs, built with Next.js and fed by the Django/Wagtail CMS API.
+
+## Stack
+- Next.js 16
+- React 19
+- Server-rendered API fetches from the Lighthouse Labs CMS
 
 ## Local setup
-1. Add the local hostname to `/etc/hosts`:
-   ```txt
-   127.0.0.1 lighthouse-labs.local
-   ```
-2. In the backend repo, run:
+1. Install dependencies:
    ```bash
-   python manage.py runserver 8000
+   npm install
    ```
-3. In this frontend repo, copy `.env.example` to `.env.local` and keep:
+2. Copy `.env.example` to `.env.local`.
+3. Set:
    ```bash
    NEXT_PUBLIC_API_BASE=http://localhost:8000/api
    ```
-4. Start the frontend:
+4. Run the dev server:
    ```bash
    npm run dev
    ```
-5. Open:
-   - `http://lighthouse-labs.local:3000/`
-   - `http://lighthouse-labs.local:3000/fr/about`
 
-## Routes
-- `/`
-- `/about`
-- `/studios`
-- `/film-projects`
-- `/cinema`
-- `/contact`
+## Production deployment
 
-Locale-prefixed variants `/en/...` and `/fr/...` are supported through middleware.
+Production is designed for Vercel.
+
+Required Vercel environment variable:
+```bash
+NEXT_PUBLIC_API_BASE=https://cms.lighthouse-labs.be/api
+```
+
+Recommended domain layout:
+- `lighthouse-labs.be` -> Vercel project
+- `www.lighthouse-labs.be` -> redirect to `lighthouse-labs.be`
+
+Suggested production flow:
+1. Push the repo to GitHub.
+2. Import the repo into Vercel.
+3. Add `NEXT_PUBLIC_API_BASE` in Vercel project settings.
+4. Add the custom domain `lighthouse-labs.be`.
+5. Add `www.lighthouse-labs.be` as a redirect to the apex domain.
+6. Verify the site against the live CMS before DNS cutover.
+
+## Verification
+- `npm run lint`
+- `npm run build`
+- Confirm these routes load against the production CMS:
+  - `/`
+  - `/about`
+  - `/spaces`
+  - `/projects`
+  - `/contact`
+  - `/projects/[slug]`
+  - `/people/[slug]`
