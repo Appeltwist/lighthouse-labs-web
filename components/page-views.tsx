@@ -13,6 +13,7 @@ import { isExternalHref, localizePath } from "@/lib/locale-path";
 
 import { Hero } from "./hero";
 import { ProjectCardGrid } from "./project-cards";
+import { ProjectSectionCarousel } from "./project-section-carousel";
 import { RichHtml } from "./rich-html";
 import { SectionRenderer } from "./section-renderer";
 import { SpaceSection } from "./space-section";
@@ -266,16 +267,32 @@ export function ProjectsPageView({
         locale={locale}
       />
       <div className="section-stack">
-        {page.sections.map((section) => (
-          <section className="panel" key={section.title}>
-            <div className="section-header">
-              <p className="eyebrow">{isFr ? "Section curee" : "Curated section"}</p>
-              <h2>{section.title}</h2>
-              <RichHtml className="rich-copy" html={section.intro} />
-            </div>
-            <ProjectCardGrid locale={locale} projects={section.projects} />
-          </section>
-        ))}
+        {page.sections.map((section) => {
+          const isPostProduction = section.title.toLowerCase().includes("post-production");
+
+          if (isPostProduction) {
+            return (
+              <ProjectSectionCarousel
+                intro={section.intro}
+                key={section.title}
+                locale={locale}
+                projects={section.projects}
+                title={section.title}
+              />
+            );
+          }
+
+          return (
+            <section className="panel" key={section.title}>
+              <div className="section-header">
+                <p className="eyebrow">{isFr ? "Section curee" : "Curated section"}</p>
+                <h2>{section.title}</h2>
+                <RichHtml className="rich-copy" html={section.intro} />
+              </div>
+              <ProjectCardGrid locale={locale} projects={section.projects} />
+            </section>
+          );
+        })}
       </div>
     </>
   );

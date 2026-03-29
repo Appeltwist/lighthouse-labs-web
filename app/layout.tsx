@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
+import { Oswald } from "next/font/google";
 
 import { SiteShell } from "@/components/site-shell";
 import { fetchSiteConfig } from "@/lib/api";
@@ -7,6 +8,13 @@ import { getRequestLocale } from "@/lib/get-locale";
 import { resolveHostname } from "@/lib/server-hostname";
 
 import "./globals.css";
+
+const headerFont = Oswald({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-header",
+  display: "swap",
+});
 
 
 export const metadata: Metadata = {
@@ -33,7 +41,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale}>
-      <body style={themeStyle}>
+      <body className={headerFont.variable} style={themeStyle}>
         <SiteShell locale={locale} siteConfig={siteConfig}>
           {children}
         </SiteShell>
