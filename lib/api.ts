@@ -349,6 +349,17 @@ function normalizeHostname(hostname: string) {
 }
 
 
+// Temporary website withdrawal. Keep the original CMS record for future use.
+const withdrawnProjectSlugs = new Set(["bhaba"]);
+
+function filterProjectLists(key: string, value: unknown) {
+  if ((key === "projects" || key === "relatedProjects") && Array.isArray(value)) {
+    return value.filter((project: ProjectSummary) => !withdrawnProjectSlugs.has(project.slug));
+  }
+  return value;
+}
+
+
 async function requestJson<T>(path: string, params: QueryParams) {
   const url = new URL(`${API_BASE}${path}`);
   for (const [key, value] of Object.entries(params)) {
@@ -362,7 +373,7 @@ async function requestJson<T>(path: string, params: QueryParams) {
   if (!response.ok) {
     throw new ApiError(`API request failed for ${path}`, response.status);
   }
-  return (await response.json()) as T;
+  return JSON.parse(await response.text(), filterProjectLists) as T;
 }
 
 
@@ -391,6 +402,9 @@ export async function fetchPage<T>(hostname: string, routeKey: string, locale?: 
 
 
 export async function fetchProjectDetail(hostname: string, slug: string, locale?: string) {
+  if (withdrawnProjectSlugs.has(slug.toLowerCase())) {
+    throw new ApiError("Project unavailable", 404);
+  }
   return requestJson<ProjectDetailPayload>(`/projects/${encodeURIComponent(slug)}`, {
     domain: normalizeHostname(hostname),
     locale,
